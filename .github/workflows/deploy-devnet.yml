@@ -1,0 +1,69 @@
+name: deploy-devnet
+on:
+  workflow_dispatch:
+    inputs:
+      airdrop:
+        description: "Try a devnet airdrop for the deployer first"
+        type: boolean
+        default: true
+
+env:
+  SOLANA_VERSION: 2.2.20
+  ANCHOR_VERSION: 0.31.1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor
+        run: |
+          cargo install --git https://github.com/coral-xyz/anchor avm --tag v${ANCHOR_VERSION} --locked --force
+          avm install ${ANCHOR_VERSION}
+          avm use ${ANCHOR_VERSION}
+      - name: Deployer wallet
+        env:
+          DEPLOYER: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+        run: |
+          mkdir -p ~/.config/solana
+          if [ -n "$DEPLOYER" ]; then
+            echo "$DEPLOYER" > ~/.config/solana/id.json
+          else
+            solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
+            echo "::warning::No DEVNET_DEPLOYER_KEYPAIR secret, generated a throwaway wallet. Fund it and rerun, or add the secret."
+          fi
+          solana config set --url https://api.devnet.solana.com
+          echo "Deployer: $(solana address)"
+      - name: Fund the deployer
+        if: ${{ inputs.airdrop }}
+        run: |
+          for i in 1 2 3; do
+            [ "$(solana balance | cut -d' ' -f1 | cut -d. -f1)" -ge 4 ] && break
+            solana airdrop 2 || sleep 10
+          done
+          solana balance
+      - name: Build
+        run: |
+          mkdir -p target/deploy
+          cp keys/mediledger-program-keypair.json target/deploy/mediledger-keypair.json
+          anchor build
+      - name: Deploy to devnet
+        run: |
+          anchor deploy --provider.cluster devnet --provider.wallet ~/.config/solana/id.json
+      - name: Publish the IDL
+        run: |
+          anchor idl init GLqYws2Ggooza5p5p6BCCjyqWe7Ghg5JuKdDoLioD56x -f target/idl/mediledger.json --provider.cluster devnet --provider.wallet ~/.config/solana/id.json \
+          || anchor idl upgrade GLqYws2Ggooza5p5p6BCCjyqWe7Ghg5JuKdDoLioD56x -f target/idl/mediledger.json --provider.cluster devnet --provider.wallet ~/.config/solana/id.json
+      - name: Summary
+        run: |
+          echo "Program: https://explorer.solana.com/address/GLqYws2Ggooza5p5p6BCCjyqWe7Ghg5JuKdDoLioD56x?cluster=devnet" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devnet-idl
+          path: target/idl/mediledger.json

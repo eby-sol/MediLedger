@@ -1,0 +1,61 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SOLANA_VERSION: 2.2.20
+  ANCHOR_VERSION: 0.31.1
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Host unit tests (merkle, hash chain, real Groth16 proof)
+        run: cargo test --lib
+
+  anchor:
+    runs-on: ubuntu-latest
+    needs: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor
+        run: |
+          cargo install --git https://github.com/coral-xyz/anchor avm --tag v${ANCHOR_VERSION} --locked --force
+          avm install ${ANCHOR_VERSION}
+          avm use ${ANCHOR_VERSION}
+      - name: Wallet for the local validator
+        run: solana-keygen new --no-bip39-passphrase -s -o ~/.config/solana/id.json
+      - name: JS dependencies
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          (cd circuits && npm ci --no-audit --no-fund)
+      - name: Typecheck
+        run: npx tsc --noEmit -p tsconfig.json
+      - name: Build, start local validator and run the end to end tests
+        run: |
+          mkdir -p target/deploy
+          cp keys/mediledger-program-keypair.json target/deploy/mediledger-keypair.json
+          anchor test
+      - name: Keep the IDL
+        run: anchor build && cp target/idl/mediledger.json mediledger.idl.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mediledger-build
+          path: |
+            target/deploy/mediledger.so
+            mediledger.idl.json

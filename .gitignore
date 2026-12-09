@@ -1,0 +1,16 @@
+target/
+node_modules/
+.anchor/
+test-ledger/
+dist/
+*.log
+.DS_Store
+# circuit build intermediates (the final zkey, wasm and verification_key.json ARE committed)
+circuits/build/*.ptau
+circuits/build/tmp*.zkey
+circuits/build/*.r1cs
+circuits/build/*.sym
+# never commit wallets
+wallet*.json
+deployer*.json
+*keypair*.json

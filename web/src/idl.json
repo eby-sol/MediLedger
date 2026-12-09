@@ -1,0 +1,1880 @@
+{
+  "address": "GLqYws2Ggooza5p5p6BCCjyqWe7Ghg5JuKdDoLioD56x",
+  "metadata": {
+    "name": "mediledger",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Hierarchical append only prescription integrity system"
+  },
+  "instructions": [
+    {
+      "name": "initialize_regulator",
+      "docs": [
+        "Creates the regulator (3 signers, approval threshold) and the DMO root."
+      ],
+      "discriminator": [
+        99,
+        154,
+        244,
+        202,
+        196,
+        186,
+        206,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "regulator",
+          "writable": true
+        },
+        {
+          "name": "dmo",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "signers",
+          "type": {
+            "array": [
+              "pubkey",
+              3
+            ]
+          }
+        },
+        {
+          "name": "threshold",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "propose_college",
+      "docs": [
+        "A DMO signer proposes a Medical College. It stays pending until the",
+        "threshold of DMO signers has approved it."
+      ],
+      "discriminator": [
+        161,
+        217,
+        55,
+        51,
+        235,
+        127,
+        67,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "regulator"
+        },
+        {
+          "name": "dmo"
+        },
+        {
+          "name": "college",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "approve_college",
+      "docs": [
+        "A DMO signer approves a pending college (one vote per signer)."
+      ],
+      "discriminator": [
+        73,
+        73,
+        233,
+        68,
+        228,
+        247,
+        15,
+        194
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "regulator"
+        },
+        {
+          "name": "college",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "vote_deactivate_college",
+      "docs": [
+        "DMO signers vote to deactivate a college. Needs the same threshold."
+      ],
+      "discriminator": [
+        193,
+        70,
+        152,
+        170,
+        183,
+        133,
+        207,
+        95
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "regulator"
+        },
+        {
+          "name": "college",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "onboard_institution",
+      "docs": [
+        "A parent institution onboards a child one level below it",
+        "(college -> district hospital, district hospital -> PHC)."
+      ],
+      "discriminator": [
+        25,
+        215,
+        164,
+        20,
+        131,
+        71,
+        134,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "parent"
+        },
+        {
+          "name": "child",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "init_trees",
+      "docs": [
+        "Creates the doctor tree (Poseidon) and the compressed prescription tree",
+        "(keccak) of an institution."
+      ],
+      "discriminator": [
+        134,
+        178,
+        119,
+        25,
+        10,
+        101,
+        79,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "institution",
+          "writable": true
+        },
+        {
+          "name": "doctor_tree",
+          "writable": true
+        },
+        {
+          "name": "rx_tree",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_doctor",
+      "docs": [
+        "An institution registers a doctor and adds the doctor's credential",
+        "commitment `Poseidon(secret, id)` to its doctor tree."
+      ],
+      "discriminator": [
+        181,
+        67,
+        216,
+        215,
+        132,
+        240,
+        147,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "institution",
+          "writable": true
+        },
+        {
+          "name": "doctor_tree",
+          "writable": true
+        },
+        {
+          "name": "doctor",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "doctor_id",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "leaf",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "reg_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_patient",
+      "docs": [
+        "A doctor registers a patient. Only a commitment and the CID of the",
+        "encrypted details are stored."
+      ],
+      "discriminator": [
+        28,
+        119,
+        184,
+        101,
+        140,
+        117,
+        47,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "doctor"
+        },
+        {
+          "name": "institution",
+          "writable": true
+        },
+        {
+          "name": "patient",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "patient_id",
+          "type": "string"
+        },
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "cid",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "create_prescription",
+      "docs": [
+        "Writes a prescription as its own write once account."
+      ],
+      "discriminator": [
+        159,
+        20,
+        247,
+        166,
+        112,
+        175,
+        21,
+        51
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "doctor"
+        },
+        {
+          "name": "doctor_institution"
+        },
+        {
+          "name": "patient",
+          "writable": true
+        },
+        {
+          "name": "grant",
+          "optional": true
+        },
+        {
+          "name": "prescription",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "content_commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "cid",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "append_prescription_compressed",
+      "docs": [
+        "Writes a prescription into the institution's compressed tree. No",
+        "account is created: the leaf is appended to the merkle tree and the full",
+        "entry is emitted as an event for indexers."
+      ],
+      "discriminator": [
+        195,
+        247,
+        14,
+        116,
+        237,
+        151,
+        79,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "signer": true
+        },
+        {
+          "name": "doctor"
+        },
+        {
+          "name": "doctor_institution"
+        },
+        {
+          "name": "patient",
+          "writable": true
+        },
+        {
+          "name": "grant",
+          "optional": true
+        },
+        {
+          "name": "rx_tree",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "content_commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "cid",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "create_prescription_zk",
+      "docs": [
+        "Writes a prescription authorised by a zero knowledge proof that the",
+        "author is a registered doctor of the patient's institution, without",
+        "revealing which doctor. Anyone (for example the hospital backend) can",
+        "submit the transaction and pay for it."
+      ],
+      "discriminator": [
+        120,
+        66,
+        248,
+        127,
+        102,
+        34,
+        171,
+        42
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "patient",
+          "writable": true
+        },
+        {
+          "name": "institution"
+        },
+        {
+          "name": "doctor_tree"
+        },
+        {
+          "name": "prescription",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "content_commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "cid",
+          "type": "string"
+        },
+        {
+          "name": "proof_a",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "proof_b",
+          "type": {
+            "array": [
+              "u8",
+              128
+            ]
+          }
+        },
+        {
+          "name": "proof_c",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "grant_referral",
+      "docs": [
+        "A doctor of the patient's own institution grants another institution",
+        "time limited access. `wrapped_key` is the record key re-encrypted for",
+        "the receiving institution (proxy re-encryption output)."
+      ],
+      "discriminator": [
+        223,
+        55,
+        57,
+        247,
+        151,
+        97,
+        106,
+        166
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "doctor"
+        },
+        {
+          "name": "doctor_institution"
+        },
+        {
+          "name": "patient"
+        },
+        {
+          "name": "grantee"
+        },
+        {
+          "name": "grant",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "expires_at",
+          "type": "i64"
+        },
+        {
+          "name": "wrapped_key",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "record_access",
+      "docs": [
+        "An institution above the patient's institution (or the institution",
+        "itself) records that it accessed the patient. Key services should only",
+        "release decryption keys after this record exists, which makes every",
+        "parent chain read accountable."
+      ],
+      "discriminator": [
+        64,
+        187,
+        29,
+        123,
+        147,
+        64,
+        218,
+        100
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "requester"
+        },
+        {
+          "name": "patient"
+        },
+        {
+          "name": "patient_institution"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deactivate_institution",
+      "docs": [
+        "A parent institution deactivates a district hospital or PHC below it.",
+        "Colleges are deactivated by DMO vote instead."
+      ],
+      "discriminator": [
+        231,
+        117,
+        207,
+        163,
+        127,
+        255,
+        103,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "actor"
+        },
+        {
+          "name": "target",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deactivate_doctor",
+      "docs": [
+        "The doctor's own institution, or any parent above it, deactivates a doctor."
+      ],
+      "discriminator": [
+        30,
+        6,
+        231,
+        186,
+        253,
+        144,
+        39,
+        80
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "actor"
+        },
+        {
+          "name": "doctor",
+          "writable": true
+        },
+        {
+          "name": "doctor_institution"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "AccessGrant",
+      "discriminator": [
+        167,
+        55,
+        184,
+        237,
+        74,
+        242,
+        0,
+        109
+      ]
+    },
+    {
+      "name": "Doctor",
+      "discriminator": [
+        162,
+        178,
+        42,
+        216,
+        185,
+        32,
+        68,
+        183
+      ]
+    },
+    {
+      "name": "DoctorTree",
+      "discriminator": [
+        47,
+        112,
+        163,
+        122,
+        46,
+        10,
+        17,
+        234
+      ]
+    },
+    {
+      "name": "Institution",
+      "discriminator": [
+        178,
+        67,
+        44,
+        135,
+        26,
+        236,
+        199,
+        188
+      ]
+    },
+    {
+      "name": "Patient",
+      "discriminator": [
+        118,
+        127,
+        39,
+        235,
+        201,
+        189,
+        0,
+        109
+      ]
+    },
+    {
+      "name": "Prescription",
+      "discriminator": [
+        43,
+        110,
+        88,
+        57,
+        223,
+        111,
+        195,
+        251
+      ]
+    },
+    {
+      "name": "Regulator",
+      "discriminator": [
+        181,
+        205,
+        216,
+        32,
+        29,
+        226,
+        208,
+        215
+      ]
+    },
+    {
+      "name": "RxTree",
+      "discriminator": [
+        248,
+        111,
+        237,
+        223,
+        29,
+        182,
+        247,
+        250
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "AccessRecorded",
+      "type": {
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CollegeVote",
+      "type": {
+        "fields": [
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "approve",
+            "type": "bool"
+          },
+          {
+            "name": "votes",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Deactivated",
+      "type": {
+        "fields": [
+          {
+            "name": "target",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "DoctorRegistered",
+      "type": {
+        "fields": [
+          {
+            "name": "doctor",
+            "type": "pubkey"
+          },
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf_index",
+            "type": "u32"
+          },
+          {
+            "name": "new_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "InstitutionOnboarded",
+      "type": {
+        "fields": [
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "parent",
+            "type": "pubkey"
+          },
+          {
+            "name": "level",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PatientRegistered",
+      "type": {
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "doctor",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cid",
+            "type": "string"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PrescriptionCompressed",
+      "type": {
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "author",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "leaf_index",
+            "type": "u64"
+          },
+          {
+            "name": "prev_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "content_commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "entry_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "new_root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cid",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PrescriptionCreated",
+      "type": {
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "prescription",
+            "type": "pubkey"
+          },
+          {
+            "name": "author",
+            "type": "pubkey"
+          },
+          {
+            "name": "zk",
+            "type": "bool"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "prev_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "content_commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "entry_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cid",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ReferralGranted",
+      "type": {
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "grantee",
+            "type": "pubkey"
+          },
+          {
+            "name": "granted_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RegulatorInitialized",
+      "type": {
+        "fields": [
+          {
+            "name": "dmo",
+            "type": "pubkey"
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "AccessGrant",
+      "docs": [
+        "Referral: lets another institution decrypt a patient's record for a while."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "grantee",
+            "type": "pubkey"
+          },
+          {
+            "name": "granted_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "wrapped_key",
+            "type": "bytes"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Doctor",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "doctor_id",
+            "type": "string"
+          },
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf_index",
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "reg_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "registered_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DoctorTree",
+      "docs": [
+        "Poseidon incremental tree of doctor credentials (for zero knowledge proofs)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "next_index",
+            "type": "u32"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "filled",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                10
+              ]
+            }
+          },
+          {
+            "name": "zeros",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                10
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Institution",
+      "docs": [
+        "One node of the hierarchy: DMO (level 0), Medical College (1),",
+        "District Hospital (2) or PHC (3)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "parent",
+            "docs": [
+              "`Pubkey::default()` for the DMO root."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "level",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "approvals",
+            "docs": [
+              "Bit i set when regulator signer i approved this college."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "deactivation_votes",
+            "docs": [
+              "Bit i set when regulator signer i voted to deactivate this college."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "doctor_count",
+            "type": "u32"
+          },
+          {
+            "name": "patient_count",
+            "type": "u32"
+          },
+          {
+            "name": "trees_ready",
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Patient",
+      "docs": [
+        "Patient pseudonym. Name and details live off chain, encrypted."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "patient_id",
+            "type": "string"
+          },
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "commitment",
+            "docs": [
+              "H(patient id || details || salt)"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cid",
+            "docs": [
+              "Content id of the encrypted patient details."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "registered_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry_count",
+            "type": "u32"
+          },
+          {
+            "name": "head_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Prescription",
+      "docs": [
+        "Write once prescription. No instruction updates or closes it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "patient",
+            "type": "pubkey"
+          },
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "author",
+            "docs": [
+              "Doctor account, or the institution key for zero knowledge entries."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "zk",
+            "type": "bool"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "prev_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "content_commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "entry_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cid",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Regulator",
+      "docs": [
+        "Root of the hierarchy: the DMO signer set and approval threshold."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "signers",
+            "type": {
+              "array": [
+                "pubkey",
+                3
+              ]
+            }
+          },
+          {
+            "name": "threshold",
+            "type": "u8"
+          },
+          {
+            "name": "dmo",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RxTree",
+      "docs": [
+        "Keccak incremental tree of compressed prescription leaves. Only the",
+        "frontier and the root are stored, never the leaves."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "institution",
+            "type": "pubkey"
+          },
+          {
+            "name": "next_index",
+            "type": "u64"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "filled",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                20
+              ]
+            }
+          },
+          {
+            "name": "zeros",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                20
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "TextTooLong",
+      "msg": "Text field is empty or too long"
+    },
+    {
+      "code": 6001,
+      "name": "BadLevel",
+      "msg": "Institution level is not valid for this action"
+    },
+    {
+      "code": 6002,
+      "name": "InactiveChain",
+      "msg": "Institution or one of its parents is not active"
+    },
+    {
+      "code": 6003,
+      "name": "NotActive",
+      "msg": "Account is not active"
+    },
+    {
+      "code": 6004,
+      "name": "Unauthorized",
+      "msg": "Signer is not allowed to do this"
+    },
+    {
+      "code": 6005,
+      "name": "AncestryIncomplete",
+      "msg": "The list of parent institutions is incomplete"
+    },
+    {
+      "code": 6006,
+      "name": "BadAncestry",
+      "msg": "The list of parent institutions does not match the stored hierarchy"
+    },
+    {
+      "code": 6007,
+      "name": "AlreadyVoted",
+      "msg": "This signer has already voted"
+    },
+    {
+      "code": 6008,
+      "name": "BadThreshold",
+      "msg": "Approval threshold is not valid"
+    },
+    {
+      "code": 6009,
+      "name": "AlreadyActive",
+      "msg": "Institution is already active"
+    },
+    {
+      "code": 6010,
+      "name": "TreeFull",
+      "msg": "The merkle tree is full"
+    },
+    {
+      "code": 6011,
+      "name": "PoseidonFailure",
+      "msg": "Poseidon hashing failed"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidProof",
+      "msg": "Zero knowledge proof is not valid"
+    },
+    {
+      "code": 6013,
+      "name": "NotPatientInstitution",
+      "msg": "Doctor is not allowed to write for this patient"
+    },
+    {
+      "code": 6014,
+      "name": "BadGrant",
+      "msg": "Referral grant is missing, wrong or expired"
+    },
+    {
+      "code": 6015,
+      "name": "KeyTooLarge",
+      "msg": "Referral key is too large"
+    },
+    {
+      "code": 6016,
+      "name": "BadFieldElement",
+      "msg": "Value is not a valid field element"
+    },
+    {
+      "code": 6017,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        43,
+        89,
+        82,
+        150,
+        247,
+        133,
+        173,
+        125
+      ],
+      "name": "AccessRecorded"
+    },
+    {
+      "discriminator": [
+        120,
+        53,
+        215,
+        171,
+        59,
+        162,
+        244,
+        255
+      ],
+      "name": "CollegeVote"
+    },
+    {
+      "discriminator": [
+        137,
+        166,
+        250,
+        11,
+        158,
+        110,
+        22,
+        133
+      ],
+      "name": "Deactivated"
+    },
+    {
+      "discriminator": [
+        232,
+        160,
+        132,
+        0,
+        197,
+        81,
+        225,
+        215
+      ],
+      "name": "DoctorRegistered"
+    },
+    {
+      "discriminator": [
+        211,
+        150,
+        195,
+        17,
+        198,
+        165,
+        154,
+        1
+      ],
+      "name": "InstitutionOnboarded"
+    },
+    {
+      "discriminator": [
+        126,
+        161,
+        226,
+        231,
+        6,
+        1,
+        188,
+        30
+      ],
+      "name": "PatientRegistered"
+    },
+    {
+      "discriminator": [
+        12,
+        175,
+        127,
+        23,
+        127,
+        158,
+        174,
+        251
+      ],
+      "name": "PrescriptionCompressed"
+    },
+    {
+      "discriminator": [
+        66,
+        153,
+        224,
+        193,
+        19,
+        53,
+        98,
+        122
+      ],
+      "name": "PrescriptionCreated"
+    },
+    {
+      "discriminator": [
+        212,
+        249,
+        102,
+        200,
+        12,
+        197,
+        30,
+        10
+      ],
+      "name": "ReferralGranted"
+    },
+    {
+      "discriminator": [
+        35,
+        91,
+        82,
+        121,
+        205,
+        127,
+        173,
+        234
+      ],
+      "name": "RegulatorInitialized"
+    }
+  ]
+}
